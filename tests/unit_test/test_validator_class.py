@@ -21,11 +21,12 @@ def helper_sig_def(name_def):
     """
     Retrive parameters and signature of a defintion.
     """
+    # new_sig = get_type_hints(name_def)
     sig = inspect.signature(name_def)
 
     params = sig.parameters.items()
 
-    print("EXAMPLE", helper_sig_class(name_def))
+    print("EXAMPLE", get_type_hints(name_def))
     print("SIG", sig)
     print("PARAMS", params)
 
@@ -64,12 +65,15 @@ def test_sig_walk_n_order(name_def: list[Callable]) -> None:
     assert ("context", sig_obj) in dict_walk_n_order.items()
 
 
+name_defs: list[Callable] = [
+    validator.accept_new_keys,
+    validator.accept_new_value,
+]
+
+
 @pytest.mark.parametrize(
     "name_def",
-    [
-        validator.accept_new_keys,
-        validator.accept_new_value,
-    ],
+    name_defs,
     ids=[
         "check signature of accepting new keys",
         "check signature for accepting new values",
