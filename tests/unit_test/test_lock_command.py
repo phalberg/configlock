@@ -4,7 +4,7 @@ from cfglock import cli
 from cfglock.validator import ConfigLockError, ValidationError
 
 
-def test_lock_works(runner_with_lock_file_setup):
+def test_lock_works(runner_with_lockfile):
 
     with open("config.lock.json", "r") as f:
         output = json.load(f)
@@ -25,7 +25,7 @@ def test_lock_works(runner_with_lock_file_setup):
     with open("config.json", "w", encoding="utf-8") as f:
         json.dump(new_config, f)
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", "config.json"])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", "config.json"])
 
     assert result.exit_code == 0
 
@@ -66,25 +66,23 @@ def test_not_available_file(runner):
     assert isinstance(result.exception, FileNotFoundError)
 
 
-def test_compatibility_file(runner_with_lock_file_setup):
+def test_compatibility_file(runner_with_lockfile):
 
     with open("incompatible_file.toml", "w", encoding="utf-8") as f:
         f.write('[section]\nkey = "value"')
 
-    result = runner_with_lock_file_setup.invoke(
-        cli.app, ["lock", "incompatible_file.toml"]
-    )
+    result = runner_with_lockfile.invoke(cli.app, ["lock", "incompatible_file.toml"])
 
     assert result.exit_code == 1
     assert isinstance(result.exception, ValueError)
     assert "not able to read" in str(result.exception).lower()
 
 
-def test_fail_new_key(runner_with_lock_file_setup):
+def test_fail_new_key(runner_with_lockfile):
 
     with open("new_file.yaml", "w", encoding="utf-8") as f:
         f.write("first_name: example")
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", "new_file.yaml"])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", "new_file.yaml"])
 
     assert result.exit_code == 1
     assert isinstance(result.exception, ValidationError)
@@ -92,11 +90,11 @@ def test_fail_new_key(runner_with_lock_file_setup):
     assert all(s in exc_str for s in ["in path", "expected", "found", "error code"])
 
 
-def test_fail_new_value(runner_with_lock_file_setup):
+def test_fail_new_value(runner_with_lockfile):
     # change type for a nested value (environment should be a string)
     with open("new_file.yaml", "w", encoding="utf-8") as f:
         f.write("app_settings:\n  environment: 12")
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", "new_file.yaml"])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", "new_file.yaml"])
 
     assert result.exit_code == 1
     assert isinstance(result.exception, ValidationError)
@@ -115,12 +113,12 @@ def test_fail_new_value(runner_with_lock_file_setup):
     )
 
 
-def test_order_matters_works(runner_with_lock_file_setup):
+def test_order_matters_works(runner_with_lockfile):
 
     with open("new_file.yaml", "w", encoding="utf-8") as f:
         f.write("object: false")
 
-    result = runner_with_lock_file_setup.invoke(
+    result = runner_with_lockfile.invoke(
         cli.app, ["lock", "new_file.yaml", "--order-matters"]
     )
 
@@ -133,7 +131,7 @@ def test_order_matters_works(runner_with_lock_file_setup):
     )
 
 
-def test_no_order_matters_works(runner_with_lock_file_setup):
+def test_no_order_matters_works(runner_with_lockfile):
     # create YAML with same content but different order
     with open("new_file.yaml", "w", encoding="utf-8") as f:
         f.write(
@@ -142,7 +140,7 @@ def test_no_order_matters_works(runner_with_lock_file_setup):
             "app_settings:\n  timeout_seconds: 30\n  maintenance_mode: false\n  environment: 'staging'\n"
         )
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", "new_file.yaml"])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", "new_file.yaml"])
 
     assert result.exit_code == 0
     assert result.exception is None

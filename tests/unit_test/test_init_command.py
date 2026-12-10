@@ -31,9 +31,9 @@ def test_init_works(runner: CliRunner, tmp_path: Path) -> None:
     assert output["object"] is False
 
 
-def test_init_path_already_exits(runner_with_lock_file_setup: CliRunner) -> None:
+def test_init_path_already_exits(runner_with_lockfile: CliRunner) -> None:
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["init", "not_needed.json"])
+    result = runner_with_lockfile.invoke(cli.app, ["init", "not_needed.json"])
 
     # confirming the files contents, as to not overwrite anything
     with open("config.lock.json", "r") as f:
