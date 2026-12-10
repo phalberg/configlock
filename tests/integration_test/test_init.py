@@ -5,7 +5,7 @@ import yaml
 from cfglock import cli
 
 
-def test_init_correct(runner_setup, fixture_dir):
+def test_init_correct(runner, fixture_dir):
     fixture = fixture_dir / "config.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
@@ -14,7 +14,7 @@ def test_init_correct(runner_setup, fixture_dir):
     assert isinstance(output, dict)
     assert "environment" in output["app_settings"]
 
-    result = runner_setup.invoke(cli.app, ["init", str(fixture)])
+    result = runner.invoke(cli.app, ["init", str(fixture)])
 
     with open("config.lock.json", "r") as f:
         output = json.load(f)

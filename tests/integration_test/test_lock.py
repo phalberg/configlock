@@ -40,7 +40,7 @@ def test_lock_correct(runner_with_lockfile, fixture_dir):
     assert "environment" in output["app_settings"]
 
 
-def test_lock_string_change_ok(runner_with_lock_file_setup, fixture_dir):
+def test_lock_string_change_ok(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "config_string_change.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
@@ -49,7 +49,7 @@ def test_lock_string_change_ok(runner_with_lock_file_setup, fixture_dir):
     assert isinstance(output, dict)
     assert "production" in output["app_settings"]["environment"]
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", str(fixture)])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", str(fixture)])
 
     with open("config.lock.json", "r") as f:
         output = json.load(f)
@@ -58,7 +58,7 @@ def test_lock_string_change_ok(runner_with_lock_file_setup, fixture_dir):
     assert "production" in output["app_settings"]["environment"]
 
 
-def test_lock_add_on_change_ok(runner_with_lock_file_setup, fixture_dir):
+def test_lock_add_on_change_ok(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "config_add_on_change.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
@@ -67,7 +67,7 @@ def test_lock_add_on_change_ok(runner_with_lock_file_setup, fixture_dir):
     assert isinstance(output, dict)
     assert "ok" in output["app_settings"]["new_entry"]
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", str(fixture)])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", str(fixture)])
 
     with open("config.lock.json", "r") as f:
         output = json.load(f)
@@ -76,7 +76,7 @@ def test_lock_add_on_change_ok(runner_with_lock_file_setup, fixture_dir):
     assert "ok" in output["app_settings"]["new_entry"]
 
 
-def test_lock_fail_namechange(runner_with_lock_file_setup, fixture_dir):
+def test_lock_fail_namechange(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "configbreak_namechange.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
@@ -85,7 +85,7 @@ def test_lock_fail_namechange(runner_with_lock_file_setup, fixture_dir):
     assert isinstance(output, dict)
     assert "staging" in output["app_settings"]["name_changed"]
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", str(fixture)])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", str(fixture)])
 
     helper_fail(result, ValidationError)
     assert "lock" in str(result.exc_info).lower()
@@ -93,7 +93,7 @@ def test_lock_fail_namechange(runner_with_lock_file_setup, fixture_dir):
     # assert "found: name_changed" in str(result.exception).lower() TODO: fix this at some point!!
 
 
-def test_lock_fail_typechange(runner_with_lock_file_setup, fixture_dir):
+def test_lock_fail_typechange(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "configbreak_typechange.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
@@ -102,7 +102,7 @@ def test_lock_fail_typechange(runner_with_lock_file_setup, fixture_dir):
     assert isinstance(output, dict)
     assert "false" in output["app_settings"]["maintenance_mode"]
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["lock", str(fixture)])
+    result = runner_with_lockfile.invoke(cli.app, ["lock", str(fixture)])
 
     helper_fail(result, ValidationError)
     assert "lock" in str(result.exc_info).lower()
@@ -110,7 +110,7 @@ def test_lock_fail_typechange(runner_with_lock_file_setup, fixture_dir):
     assert "found: <str> with value: 'false'" in str(result.exception).lower()
 
 
-def test_lock_fail_orderchange(runner_with_lock_file_setup, fixture_dir):
+def test_lock_fail_orderchange(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "configbreak_orderchange.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
@@ -118,7 +118,7 @@ def test_lock_fail_orderchange(runner_with_lock_file_setup, fixture_dir):
 
     assert isinstance(output, dict)
 
-    result = runner_with_lock_file_setup.invoke(
+    result = runner_with_lockfile.invoke(
         cli.app, ["lock", str(fixture), "--order-matters"]
     )
 

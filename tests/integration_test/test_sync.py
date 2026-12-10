@@ -6,7 +6,7 @@ from cfglock import cli
 from cfglock.validator import ConfigLockError
 
 
-def test_sync_correct(runner_with_lock_file_setup, fixture_dir):
+def test_sync_correct(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "config.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
@@ -15,7 +15,7 @@ def test_sync_correct(runner_with_lock_file_setup, fixture_dir):
     assert isinstance(output, dict)
     assert "environment" in output["app_settings"]
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["sync", str(fixture)])
+    result = runner_with_lockfile.invoke(cli.app, ["sync", str(fixture)])
 
     with open("config.lock.json", "r") as f:
         output = json.load(f)
@@ -27,13 +27,13 @@ def test_sync_correct(runner_with_lock_file_setup, fixture_dir):
     assert not output["app_settings"]["maintenance_mode"]
 
 
-def test_sync_outdated_source_file(runner_with_lock_file_setup, fixture_dir):
+def test_sync_outdated_source_file(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "configbreak_namechange.yaml"
 
     with open(fixture, "r", encoding="utf-8") as f:
         yaml.safe_load(f)
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["sync", str(fixture)])
+    result = runner_with_lockfile.invoke(cli.app, ["sync", str(fixture)])
 
     with open("config.lock.json", "r") as f:
         json.load(f)
@@ -43,7 +43,7 @@ def test_sync_outdated_source_file(runner_with_lock_file_setup, fixture_dir):
     assert "lock file is outdated" in str(result.exception).lower()
 
 
-def test_sync_outdated_lock_file(runner_with_lock_file_setup, fixture_dir):
+def test_sync_outdated_lock_file(runner_with_lockfile, fixture_dir):
     fixture = fixture_dir / "config.yaml"
 
     with open("config.lock.json", "w", encoding="utf-8") as f:
@@ -59,7 +59,7 @@ def test_sync_outdated_lock_file(runner_with_lock_file_setup, fixture_dir):
             f,
         )
 
-    result = runner_with_lock_file_setup.invoke(cli.app, ["sync", str(fixture)])
+    result = runner_with_lockfile.invoke(cli.app, ["sync", str(fixture)])
 
     assert result.exit_code == 1
     assert isinstance(result.exception, ConfigLockError)
