@@ -40,19 +40,6 @@ uv run ruff format src tests
 ## Pre-commit
 Please respect the pre-commit and use it double-check that your uv is synced and that format and linting pass, please keep `--no-verify` to a minimal.
 
-### Generate CLI docs
-
-```bash
-uv run typer cfglock.cli utils docs --output CLI.md
-python scripts/merge_cli_docs.py
-```
-
-### Serve the docs locally
-
-```bash
-uv run docs-serve
-```
-
 ## New versionings (only admins)
 New versions to PyPi and releases can be made with the following:
 1) Make a manual change to the pyproject.toml file for `version` with CORRESPONDING_NEW_VERSION (e.g say: version = "0.1.5")
