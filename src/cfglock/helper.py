@@ -5,8 +5,8 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import ClassVar, Any
 from collections.abc import Mapping
+import sys
 
-import typer
 import yaml
 from dotenv import load_dotenv
 
@@ -20,8 +20,6 @@ from cfglock.validator import (
 
 load_dotenv()
 CONFIG_LOG_FILE_PATH: str = os.environ.get("CONFIG_LOG_FILE_PATH", "config.lock.json")
-
-# TODO: remove typer.echo at some point!
 
 
 type MappingValue = dict[str, Any]
@@ -44,7 +42,7 @@ class YamlReader(FileReader[MappingValue]):
                 raise TypeError(
                     f"Expected YAML object/dict in {file_path}, got {type(data).__name__}"
                 )
-        typer.echo("Successfully read file")
+        print("Successfully read file", file=sys.stderr)
         return data
 
 
@@ -58,7 +56,7 @@ class JsonReader(FileReader[MappingValue]):
                     f"Expected JSON in {file_path}, got {type(data).__name__}"
                 )
 
-        typer.echo("Successfully read file")
+        print("Successfully read file", file=sys.stderr)
         return data
 
 
@@ -84,13 +82,13 @@ class FileReaderFactory:
         reader = cls.reader.get(suffix)
 
         if not reader:
-            typer.echo(
+            print(
                 f"File not suppported: {suffix}. Use .yaml, .yml, or .json.",
                 err=True,
             )
             raise ValueError("Error not able to read the file")
 
-        typer.echo(f"Reading {file_path}...")
+        print(f"Reading {file_path}...", file=sys.stderr)
         return reader.read(file_path)
 
 
@@ -127,7 +125,7 @@ def check_file_exists(file_path: str | None = None) -> bool:
     path = path_parent / CONFIG_LOG_FILE_PATH
     exists = path.exists()
     if not exists:
-        typer.echo(f"The path does not exist: {path}")
+        print(f"The path does not exist: {path}", file=sys.stderr)
     return exists
 
 
@@ -145,7 +143,7 @@ def write_json(data: MappingValue, file_path: str | None = None) -> None:
     except OSError as exc:
         raise OSError(f"Could not write JSON file at {file_path}: {exc}") from exc
     else:
-        typer.echo("Successfully wrote file")
+        print("Successfully wrote file", file=sys.stderr)
 
 
 def check_compatibility(
