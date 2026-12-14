@@ -2,23 +2,20 @@ import json
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
-from cfglock import cli
+import subprocess
 
 
-def test_init_works(runner: CliRunner, tmp_path: Path) -> None:
+def test_init_works(tmp_path: Path) -> None:
 
     path = tmp_path / "config.json"
     path.write_text(json.dumps({"name": "example", "object": False}))
 
-    result = runner.invoke(cli.app, ["init", str(path)])
+    subprocess.run(["cfglock", "init", str(path)], check=True)
 
     with open(path, "r") as f:
         output = json.load(f)
 
     # tests for config.json
-    assert result.exit_code == 0
     assert "name" in output
     assert output["object"] is False
     lock_file_path = tmp_path / "config.lock.json"
@@ -26,22 +23,25 @@ def test_init_works(runner: CliRunner, tmp_path: Path) -> None:
         output = json.load(f)
 
     # tests for config.lock.json (should match the input config.json)
-    assert result.exit_code == 0
     assert "name" in output
     assert output["object"] is False
 
 
-def test_init_path_already_exits(runner_with_lockfile: CliRunner) -> None:
+def test_init_path_already_exits(runner_with_lockfile) -> None:
 
-    result = runner_with_lockfile.invoke(cli.app, ["init", "not_needed.json"])
+    result = subprocess.run(
+        ["cfglock", "init", "not_needed.json"], capture_output=True, text=True
+    )
 
     # confirming the files contents, as to not overwrite anything
-    with open("config.lock.json", "r") as f:
+    with open(runner_with_lockfile, "r") as f:
         output = f.read()
 
     # the lock fixture is now derived from the YAML fixture; check a known key
     assert "app_settings" in str(output)
-    assert "file already exists" in str(result.output).lower()
+
+    stderr_lower = result.stderr.lower()
+    assert "file already exists" in stderr_lower
 
 
 @pytest.mark.parametrize(
@@ -55,14 +55,16 @@ def test_init_path_already_exits(runner_with_lockfile: CliRunner) -> None:
 def test_init_not_possible_operations(
     input_arg: str,
     expected_text: str,
-    runner: CliRunner,
     tmp_path: Path,
 ) -> None:
 
     path = tmp_path / input_arg
-    result = runner.invoke(cli.app, ["init", str(path)])
+    result = subprocess.run(
+        ["cfglock", "init", str(path)], capture_output=True, text=True
+    )
 
     assert not path.exists()
-    assert result.exit_code == 1
-    assert isinstance(result.exception, ValueError)
-    assert expected_text in str(result.exception).lower()
+    assert result.returncode == 1
+
+    stderr_lower = result.stderr.lower()
+    assert expected_text in stderr_lower
