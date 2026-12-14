@@ -4,7 +4,6 @@ from pathlib import Path
 
 from typing import Generator
 import pytest
-from typer.testing import CliRunner
 
 
 @pytest.fixture
@@ -12,16 +11,8 @@ def fixture_dir() -> Generator[Path, None, None]:
     yield Path(__file__).resolve().parent / "test_files"
 
 
-@pytest.fixture(name="runner")
-def runner_setup() -> Generator[CliRunner, None, None]:
-    runner = CliRunner()
-    yield runner
-
-
 @pytest.fixture
-def runner_with_lockfile(
-    fixture_dir: Path, runner: CliRunner, tmp_path: Path
-) -> Generator[tuple[CliRunner, Path], None, None]:
+def runner_with_lockfile(fixture_dir: Path, tmp_path: Path) -> Path:
 
     fixture_file = fixture_dir / "config.yaml"
 
@@ -32,4 +23,4 @@ def runner_with_lockfile(
     data.setdefault("version", 1)
     path.write_text(json.dumps(data))
 
-    yield runner, path
+    yield path
