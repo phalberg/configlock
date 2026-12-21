@@ -65,12 +65,12 @@ def main():
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # init
-    init_parser = subparsers.add_parsers("init", help="init a file")
+    init_parser = subparsers.add_parser("init", help="init a file")
     init_parser.add_argument("file_path", help="the path for the newly proposed file")
     init_parser.set_defaults(func=init)
 
     # lock
-    lock_parser = subparsers.add_parsers("lock", help="lock a file")
+    lock_parser = subparsers.add_parser("lock", help="lock a file")
     lock_parser.add_argument("file_path", help="the path for the newly proposed file")
     lock_parser.add_argument(
         "--order_matters",
@@ -80,7 +80,7 @@ def main():
     lock_parser.set_defaults(func=lock)
 
     # sync
-    sync_parser = subparsers.add_parsers("sync", help="Sync a file")
+    sync_parser = subparsers.add_parser("sync", help="Sync a file")
     sync_parser.add_argument("file_path", help="the path for the newly proposed file")
     sync_parser.set_defaults(func=sync)
 

@@ -16,9 +16,9 @@ dependencies = [
 ] 
 
 [project.scripts]
-configlock = "cfglock.cli:app"
-cfglock = "cfglock.cli:app"
-cfl = "cfglock.cli:app"
+configlock = "cfglock.cli:main"
+cfglock = "cfglock.cli:main"
+cfl = "cfglock.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/phalberg/configlock"

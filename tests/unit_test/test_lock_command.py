@@ -1,12 +1,12 @@
 import json
-
+import subprocess
 from cfglock import cli
-from cfglock.validator import ConfigLockError, ValidationError
+from cfglock.validator import ValidationError
 
 
 def test_lock_works(runner_with_lockfile):
 
-    with open("config.lock.json", "r") as f:
+    with open(runner_with_lockfile, "r") as f:
         output = json.load(f)
 
     # lock initialized from test fixture; check a known nested key/value
@@ -22,25 +22,28 @@ def test_lock_works(runner_with_lockfile):
         },
         "new_entry": 10,
     }
-    with open("config.json", "w", encoding="utf-8") as f:
+    new_path = runner_with_lockfile.parent / "config.json"
+    with open(new_path, "w", encoding="utf-8") as f:
         json.dump(new_config, f)
 
-    result = runner_with_lockfile.invoke(cli.app, ["lock", "config.json"])
+    result = subprocess.run(["cfglock", "lock", str(new_path)])
 
-    assert result.exit_code == 0
+    assert result.returncode == 0
 
-    with open("config.lock.json", "r") as f:
+    with open(runner_with_lockfile, "r") as f:
         output = json.load(f)
 
     assert output.get("new_entry") == 10
 
 
-def test_no_lock_file_available(runner, tmp_path):
+def test_no_lock_file_available(tmp_path):
 
     path = tmp_path / "config.json"
     path.write_text(json.dumps({"name": "example", "object": False}))
 
-    result = runner.invoke(cli.app, ["lock", str(path)])
+    result = subprocess.run(
+        ["cfglock", "lock", str(path)], text=True, capture_output=True
+    )
 
     with open(path, "r") as f:
         output = json.load(f)
@@ -50,20 +53,17 @@ def test_no_lock_file_available(runner, tmp_path):
     assert "name" in output
     assert output["object"] is False
 
-    assert result.exit_code == 1
-    print(result.exc_info)
-    print(result)
-    print(result.output)
-    assert isinstance(result.exception, ConfigLockError)
-    assert "lock file was not found" in str(result.exception).lower()
+    assert "ConfigLockError" in result.stderr
+    assert "lock file was not found" in result.stderr.lower()
 
 
-def test_not_available_file(runner):
+def test_not_available_file():
+    result = subprocess.run(
+        ["cfglock", "lock", "some_file.json"], text=True, capture_output=True
+    )
 
-    result = runner.invoke(cli.app, ["lock", "some_file.json"])
-
-    assert result.exit_code == 1
-    assert isinstance(result.exception, FileNotFoundError)
+    assert result.returncode == 1
+    assert "FileNotFoundError" in result.stderr
 
 
 def test_compatibility_file(runner_with_lockfile):
